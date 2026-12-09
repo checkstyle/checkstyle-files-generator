@@ -34,6 +34,13 @@ runtime classpath is provided by the freshly compiled Checkstyle checkout.
 Normal development is driven through the Checkstyle build rather than by invoking the
 thin jar directly, because the command requires Checkstyle's build classes and dependencies.
 
+To set custom metadata output roots, pass
+`--generateMetadata --metadataOutputDirectories /path/to/output` to the generator.
+Repeat `--metadataOutputDirectories` for each additional root. The generator
+preserves the relative metadata paths under each root.
+Without it, metadata is written to both `src/main/resources` and `target/classes`
+under the Checkstyle checkout.
+
 ## Releases
 
 This repository follows the same Maven release approach as the main Checkstyle repository, using
