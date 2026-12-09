@@ -25,9 +25,9 @@ public final class Main implements Callable<Integer> {
     @Option(names = "--generateMetadata", description = "Generate metadata files.")
     private boolean generateMetadata;
 
-    @Option(names = "--metadataOutputDirectory", paramLabel = "DIR",
-            description = "Write metadata only under DIR when generating metadata.")
-    private Path metadataOutputDirectory;
+    @Option(names = "--metadataOutputDirectories", paramLabel = "DIR",
+            description = "Write metadata under DIR. Repeat for additional directories.")
+    private List<Path> metadataOutputDirectories;
 
     @Option(names = "--generateXdoc", description = "Generate XDoc files.")
     private boolean generateXdoc;
@@ -54,18 +54,18 @@ public final class Main implements Callable<Integer> {
             throw new CommandLine.ParameterException(new CommandLine(this),
                     "At least one generation option is required.");
         }
-        if (metadataOutputDirectory != null && !generateMetadata) {
+        if (metadataOutputDirectories != null && !generateMetadata) {
             throw new CommandLine.ParameterException(new CommandLine(this),
-                    "--metadataOutputDirectory requires --generateMetadata.");
+                    "--metadataOutputDirectories requires --generateMetadata.");
         }
         if (generateMetadata) {
             final List<Path> outputDirectories;
-            if (metadataOutputDirectory == null) {
+            if (metadataOutputDirectories == null) {
                 outputDirectories = List.of(checkstylePath.resolve("src/main/resources"),
                         checkstylePath.resolve("target/classes"));
             }
             else {
-                outputDirectories = List.of(metadataOutputDirectory);
+                outputDirectories = metadataOutputDirectories;
             }
             MetadataGeneratorUtil.generate(checkstylePath, outputDirectories,
                     "checks", "filters", "filefilters");

@@ -34,9 +34,10 @@ runtime classpath is provided by the freshly compiled Checkstyle checkout.
 Normal development is driven through the Checkstyle build rather than by invoking the
 thin jar directly, because the command requires Checkstyle's build classes and dependencies.
 
-To generate metadata in a separate directory, pass
-`--generateMetadata --metadataOutputDirectory /path/to/output` to the generator.
-The option changes the output root and preserves the relative metadata paths.
+To set custom metadata output roots, pass
+`--generateMetadata --metadataOutputDirectories /path/to/output` to the generator.
+Repeat `--metadataOutputDirectories` for each additional root. The generator
+preserves the relative metadata paths under each root.
 Without it, metadata is written to both `src/main/resources` and `target/classes`
 under the Checkstyle checkout.
 
