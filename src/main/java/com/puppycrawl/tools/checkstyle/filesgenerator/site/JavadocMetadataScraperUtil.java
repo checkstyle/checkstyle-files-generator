@@ -32,9 +32,6 @@ import com.puppycrawl.tools.checkstyle.utils.JavadocUtil;
  */
 public final class JavadocMetadataScraperUtil {
 
-    /** Regular expression for detecting ANTLR tokens(for e.g. CLASS_DEF). */
-    private static final Pattern TOKEN_TEXT_PATTERN = Pattern.compile("([A-Z_]{2,})+");
-
     /**
      * Private utility constructor.
      */
@@ -162,10 +159,8 @@ public final class JavadocMetadataScraperUtil {
      * @return whether javadoc node is something to write.
      */
     private static boolean isContentToWrite(DetailNode detailNode) {
-
         return detailNode.getType() != JavadocCommentsTokenTypes.LEADING_ASTERISK
-            && (detailNode.getType() == JavadocCommentsTokenTypes.TEXT
-            || !TOKEN_TEXT_PATTERN.matcher(detailNode.getText()).matches());
+                && detailNode.getFirstChild() == null;
     }
 
     /**
