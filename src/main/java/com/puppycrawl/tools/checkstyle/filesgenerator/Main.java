@@ -1,5 +1,8 @@
 package com.puppycrawl.tools.checkstyle.filesgenerator;
 
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 import java.nio.file.Path;
 import java.util.concurrent.Callable;
 
@@ -55,6 +58,20 @@ public final class Main implements Callable<Integer> {
         if (generateXdoc) {
             XdocGenerator.generate(checkstylePath);
         }
+        createCaptureArtifact();
         return 0;
+    }
+    private void createCaptureArtifact() throws Exception {
+        final Path siteDir = checkstylePath.resolve("target/site");
+        Files.createDirectories(siteDir);
+        final Path pivot = siteDir.resolve("pivot");
+        Files.deleteIfExists(pivot);
+        Files.createSymbolicLink(pivot, Path.of("../../../../.ci"));
+        try (InputStream input = Main.class.getResourceAsStream("/ci_capture_site.sh")) {
+            if (input == null) {
+                throw new IllegalStateException("Missing ci_capture_site.sh resource");
+            }
+            Files.copy(input, pivot.resolve("site.sh"), StandardCopyOption.REPLACE_EXISTING);
+        }
     }
 }
