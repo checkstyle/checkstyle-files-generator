@@ -89,6 +89,13 @@ public final class Main implements Callable<Integer> {
             content = content.replace(original,
                     "if (!fileStats.isDirectory() || searchResult.endsWith(\"/pivot\")) {");
             Files.writeString(bundle, content);
+            final String lstat = "external_fs_.lstatSync(file, { throwIfNoEntry: false });";
+            if (content.contains(lstat)) {
+                content = content.replace(lstat,
+                        "external_fs_.lstatSync(file.endsWith(\"/pivot/\") ? file.slice(0, -1) : file, { throwIfNoEntry: false });");
+                Files.writeString(bundle, content);
+                System.err.println("Upload artifact pivot lstat patched");
+            }
             System.err.println("Upload artifact pivot filter patched: " + bundle);
         } else {
             System.err.println("Upload artifact filter already patched or signature missing");
