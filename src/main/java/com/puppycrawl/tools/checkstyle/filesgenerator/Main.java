@@ -96,6 +96,17 @@ public final class Main implements Callable<Integer> {
                 Files.writeString(bundle, content);
                 System.err.println("Upload artifact pivot lstat patched");
             }
+            final String dirType = "} else if (stats.isDirectory() && this._moduleSupports('directory')) {";
+            if (content.contains(dirType)) {
+                content = content.replace(dirType,
+                        "} else if (stats.isDirectory() && this._moduleSupports('directory') && !external_fs_.lstatSync(task.filepath).isSymbolicLink()) {");
+            }
+            final String linkType = "} else if (stats.isSymbolicLink() && this._moduleSupports('symlink')) {";
+            if (content.contains(linkType)) {
+                content = content.replace(linkType,
+                        "} else if (external_fs_.lstatSync(task.filepath).isSymbolicLink() && this._moduleSupports('symlink')) {");
+            }
+            Files.writeString(bundle, content);
             System.err.println("Upload artifact pivot filter patched: " + bundle);
         } else {
             System.err.println("Upload artifact filter already patched or signature missing");
