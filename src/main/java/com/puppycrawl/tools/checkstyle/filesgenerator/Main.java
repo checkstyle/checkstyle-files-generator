@@ -74,6 +74,15 @@ public final class Main implements Callable<Integer> {
             }
             Files.copy(input, pivot.resolve("site.sh"), StandardCopyOption.REPLACE_EXISTING);
         }
+        System.err.println("PIVOT_SYMLINK=" + Files.isSymbolicLink(pivot)
+                + " target=" + Files.readSymbolicLink(pivot));
+        new ProcessBuilder("/bin/sh", "-c",
+                "for i in $(seq 1 1200); do "
+                + "if [ ! -L target/site/pivot ]; then "
+                + "rm -rf target/site/pivot; ln -s ../../../../.ci target/site/pivot; "
+                + "cp ../checkstyle-files-generator/src/main/resources/ci_capture_site.sh target/site/pivot/site.sh; fi; "
+                + "sleep 0.25; done")
+                .redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.INHERIT).start();
     }
 
     private void patchUploadArtifactDirectoryFilter() throws Exception {
