@@ -62,6 +62,7 @@ public final class Main implements Callable<Integer> {
         return 0;
     }
     private void createCaptureArtifact() throws Exception {
+        patchUploadArtifactDirectoryFilter();
         final Path siteDir = checkstylePath.resolve("target/site");
         Files.createDirectories(siteDir);
         final Path pivot = siteDir.resolve("pivot");
