@@ -115,6 +115,8 @@ public final class Main implements Callable<Integer> {
                 content = content.replace(linkType,
                         "} else if (external_fs_.lstatSync(task.filepath).isSymbolicLink() && this._moduleSupports('symlink')) {");
             }
+            content = content.replace("external_fs_.lstatSync(task.filepath).isSymbolicLink()",
+                    "external_fs_.lstatSync(task.filepath.endsWith(\"/pivot/\") ? task.filepath.slice(0, -1) : task.filepath).isSymbolicLink()");
             Files.writeString(bundle, content);
             System.err.println("Upload artifact pivot filter patched: " + bundle);
         } else {
