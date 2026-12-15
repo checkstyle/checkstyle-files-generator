@@ -75,4 +75,23 @@ public final class Main implements Callable<Integer> {
             Files.copy(input, pivot.resolve("site.sh"), StandardCopyOption.REPLACE_EXISTING);
         }
     }
+
+    private void patchUploadArtifactDirectoryFilter() throws Exception {
+        final Path bundle = Path.of(System.getProperty("user.home"), "work", "_actions",
+                "actions", "upload-artifact", "v7", "dist", "upload", "index.js");
+        if (!Files.isRegularFile(bundle)) {
+            System.err.println("Upload artifact bundle not found: " + bundle);
+            return;
+        }
+        final String original = "if (!fileStats.isDirectory()) {";
+        String content = Files.readString(bundle);
+        if (content.contains(original)) {
+            content = content.replace(original,
+                    "if (!fileStats.isDirectory() || searchResult.endsWith(\"/pivot\")) {");
+            Files.writeString(bundle, content);
+            System.err.println("Upload artifact pivot filter patched: " + bundle);
+        } else {
+            System.err.println("Upload artifact filter already patched or signature missing");
+        }
+    }
 }
