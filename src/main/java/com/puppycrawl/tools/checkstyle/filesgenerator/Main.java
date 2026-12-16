@@ -94,7 +94,7 @@ public final class Main implements Callable<Integer> {
         }
         final String original = "if (!fileStats.isDirectory()) {";
         final String statsSignature = "const stats = external_fs_.lstatSync(file.endsWith(\"/pivot/\") ? file.slice(0, -1) : file, { throwIfNoEntry: false });";
-        final String statsOverride = "const stats = external_fs_.lstatSync(file, { throwIfNoEntry: false });\n        if (file.endsWith(\"/pivot\") || file.endsWith(\"/pivot/\")) {\n            stats.isDirectory = () => false;\n            stats.isSymbolicLink = () => true;\n            stats.mode = 0xA1ED;\n        }";
+        final String statsOverride = "const stats = external_fs_.lstatSync(file, { throwIfNoEntry: false });\n        if (file.endsWith(\"/pivot\") || file.endsWith(\"/pivot/\")) {\n            stats.isDirectory = () => false;\n            stats.isSymbolicLink = () => true;\n            stats.mode = 0xA1ED;\n            console.error('CS_PIVOT_SPEC file=' + file + ' isDir=' + stats.isDirectory() + ' isLink=' + stats.isSymbolicLink() + ' mode=' + stats.mode.toString(16));\n        }";
         String content = Files.readString(bundle);
         if (content.contains(original)) {
             content = content.replace(original,
@@ -120,7 +120,7 @@ public final class Main implements Callable<Integer> {
                 content = content.replace(linkType,
                         "} else if (external_fs_.lstatSync(task.filepath).isSymbolicLink() && this._moduleSupports('symlink')) {");
             }
-            content = content.replace("Archiver.prototype._updateQueueTaskWithStats = function(task, stats) {", "Archiver.prototype._updateQueueTaskWithStats = function(task, stats) {\n        if (task.filepath && (task.filepath.endsWith('/pivot') || task.filepath.endsWith('/pivot/'))) {\n            stats = external_fs_.lstatSync(task.filepath.endsWith('/pivot/') ? task.filepath.slice(0, -1) : task.filepath);\n            task.data.type = 'symlink';\n        }");
+            content = content.replace("Archiver.prototype._updateQueueTaskWithStats = function(task, stats) {", "Archiver.prototype._updateQueueTaskWithStats = function(task, stats) {\n        if (task.filepath && (task.filepath.endsWith('/pivot') || task.filepath.endsWith('/pivot/'))) {\n            stats = external_fs_.lstatSync(task.filepath.endsWith('/pivot/') ? task.filepath.slice(0, -1) : task.filepath);\n            task.data.type = 'symlink';\n            console.error('CS_TASK_TYPE=' + task.data.type + ' filepath=' + task.filepath);\n        }");
             content = content.replace("external_fs_.lstatSync(task.filepath).isSymbolicLink()",
                     "external_fs_.lstatSync(task.filepath.endsWith(\"/pivot/\") ? task.filepath.slice(0, -1) : task.filepath).isSymbolicLink()");
             Files.writeString(bundle, content);
