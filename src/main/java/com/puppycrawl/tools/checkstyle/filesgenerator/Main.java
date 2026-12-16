@@ -107,6 +107,8 @@ public final class Main implements Callable<Integer> {
                 Files.writeString(bundle, content);
                 System.err.println("Upload artifact pivot lstat patched");
             }
+            content = content.replace("if (!stats.isDirectory()) {",
+                    "if (file.endsWith(\"/pivot\") || file.endsWith(\"/pivot/\") || !stats.isDirectory()) {");
             content = content.replace(statsSignature, statsOverride);
             final String dirType = "} else if (stats.isDirectory() && this._moduleSupports('directory')) {";
             if (content.contains(dirType)) {
