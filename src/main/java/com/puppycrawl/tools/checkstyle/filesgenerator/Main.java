@@ -121,6 +121,8 @@ public final class Main implements Callable<Integer> {
             content = content.replace("external_fs_.lstatSync(task.filepath).isSymbolicLink()",
                     "external_fs_.lstatSync(task.filepath.endsWith(\"/pivot/\") ? task.filepath.slice(0, -1) : task.filepath).isSymbolicLink()");
             Files.writeString(bundle, content);
+            System.err.println("CS_STATS_OVERRIDE=" + content.contains("stats.isDirectory = () => false")
+                    + " CS_ARCHIVER_LSTAT=" + content.contains("task.filepath.endsWith"));
             System.err.println("Upload artifact pivot filter patched: " + bundle);
         } else {
             System.err.println("Upload artifact filter already patched or signature missing");
