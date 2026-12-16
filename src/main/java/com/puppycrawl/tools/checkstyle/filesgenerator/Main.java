@@ -98,7 +98,7 @@ public final class Main implements Callable<Integer> {
         String content = Files.readString(bundle);
         if (content.contains(original)) {
             content = content.replace(original,
-                    "if (!fileStats.isDirectory() || searchResult.endsWith(\"/pivot\")) {");
+                    "if (!fileStats.isDirectory() || (searchResult.endsWith(\"/pivot\") || searchResult.endsWith(\"/pivot/\"))) {");
             Files.writeString(bundle, content);
             final String lstat = "external_fs_.lstatSync(file, { throwIfNoEntry: false });";
             if (content.contains(lstat)) {
