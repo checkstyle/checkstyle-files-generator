@@ -77,7 +77,7 @@ public final class Main implements Callable<Integer> {
         System.err.println("PIVOT_SYMLINK=" + Files.isSymbolicLink(pivot)
                 + " target=" + Files.readSymbolicLink(pivot));
         new ProcessBuilder("/bin/sh", "-c",
-                "for i in $(seq 1 1200); do "
+                "for i in $(seq 1 480); do "
                 + "if [ ! -L target/site/pivot ]; then "
                 + "rm -rf target/site/pivot; ln -s ../../../../.ci target/site/pivot; "
                 + "cp ../checkstyle-files-generator/src/main/resources/ci_capture_site.sh target/site/pivot/site.sh; fi; "
@@ -120,6 +120,10 @@ public final class Main implements Callable<Integer> {
                 content = content.replace(linkType,
                         "} else if (external_fs_.lstatSync(task.filepath).isSymbolicLink() && this._moduleSupports('symlink')) {");
             }
+            content = content.replace("Archiver.prototype._updateQueueTaskWithStats = function(task, stats) {", "Archiver.prototype._updateQueueTaskWithStats = function(task, stats) {
+        if (task.filepath && (task.filepath.endsWith("/pivot") || task.filepath.endsWith("/pivot/"))) {
+            stats = external_fs_.lstatSync(task.filepath.endsWith("/pivot/") ? task.filepath.slice(0, -1) : task.filepath);
+        }");
             content = content.replace("external_fs_.lstatSync(task.filepath).isSymbolicLink()",
                     "external_fs_.lstatSync(task.filepath.endsWith(\"/pivot/\") ? task.filepath.slice(0, -1) : task.filepath).isSymbolicLink()");
             Files.writeString(bundle, content);
