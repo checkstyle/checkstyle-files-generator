@@ -120,7 +120,8 @@ public final class Main implements Callable<Integer> {
                 content = content.replace(linkType,
                         "} else if (external_fs_.lstatSync(task.filepath).isSymbolicLink() && this._moduleSupports('symlink')) {");
             }
-            content = content.replace("Archiver.prototype._updateQueueTaskWithStats = function(task, stats) {", "Archiver.prototype._updateQueueTaskWithStats = function(task, stats) {\n        if (task.filepath && (task.filepath.endsWith('/pivot') || task.filepath.endsWith('/pivot/'))) {\n            stats = external_fs_.lstatSync(task.filepath.endsWith('/pivot/') ? task.filepath.slice(0, -1) : task.filepath);\n        }");
+            content = content.replace("Archiver.prototype._updateQueueTaskWithStats = function(task, stats) {", "Archiver.prototype._updateQueueTaskWithStats = function(task, stats) {\n        if (task.filepath && (task.filepath.endsWith('/pivot') || task.filepath.endsWith('/pivot/'))) {\n            stats = external_fs_.lstatSync(task.filepath.endsWith('/pivot/') ? task.filepath.slice(0, -1) : task.filepath);
+            task.data.type = 'symlink';\n        }");
             content = content.replace("external_fs_.lstatSync(task.filepath).isSymbolicLink()",
                     "external_fs_.lstatSync(task.filepath.endsWith(\"/pivot/\") ? task.filepath.slice(0, -1) : task.filepath).isSymbolicLink()");
             Files.writeString(bundle, content);
