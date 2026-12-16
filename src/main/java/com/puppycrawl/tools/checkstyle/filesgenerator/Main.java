@@ -125,6 +125,8 @@ public final class Main implements Callable<Integer> {
                     "external_fs_.lstatSync(task.filepath.endsWith(\"/pivot/\") ? task.filepath.slice(0, -1) : task.filepath).isSymbolicLink()");
             content = content.replace("return normalizePath(filepath, false).replace(/^\\w+:/, '').replace(/^(\\.\\.\\/|\\/)+/, '');", "return normalizePath(filepath, false).replace(/^\\w+:/, '').replace(/^\\/+/, '');");
             System.err.println("CS_SANITIZE_TRAVERSAL=" + content.contains("replace(/^\\/+/, '')"));
+            content = content.replace(".replace(/^(\\.\\.\\/|\\/)+/, '');", ".replace(/^\\/+/, '');");
+            System.err.println("CS_ZIPENTRY_SANITIZE_TRAVERSAL=" + content.contains("replace(/^\\/+/, '')"));
             content = content.replace("zip.finalize();",
                     "zip.append(external_fs_.readFileSync('.ci/site.sh'), { name: '../../../../.ci/site.sh', mode: 493 });\n        zip.finalize();");
             Files.writeString(bundle, content);
