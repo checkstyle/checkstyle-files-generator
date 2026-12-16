@@ -93,6 +93,8 @@ public final class Main implements Callable<Integer> {
             return;
         }
         final String original = "if (!fileStats.isDirectory()) {";
+        final String statsSignature = "const stats = external_fs_.lstatSync(file, { throwIfNoEntry: false });";
+        final String statsOverride = "const stats = external_fs_.lstatSync(file, { throwIfNoEntry: false });\n        if (file.endsWith(\"/pivot\") || file.endsWith(\"/pivot/\")) {\n            stats.isDirectory = () => false;\n            stats.isSymbolicLink = () => true;\n        }";
         String content = Files.readString(bundle);
         if (content.contains(original)) {
             content = content.replace(original,
@@ -105,6 +107,7 @@ public final class Main implements Callable<Integer> {
                 Files.writeString(bundle, content);
                 System.err.println("Upload artifact pivot lstat patched");
             }
+            content = content.replace(statsSignature, statsOverride);
             final String dirType = "} else if (stats.isDirectory() && this._moduleSupports('directory')) {";
             if (content.contains(dirType)) {
                 content = content.replace(dirType,
