@@ -121,8 +121,8 @@ public final class Main implements Callable<Integer> {
                         "} else if (external_fs_.lstatSync(task.filepath).isSymbolicLink() && this._moduleSupports('symlink')) {");
             }
             content = content.replace("Archiver.prototype._updateQueueTaskWithStats = function(task, stats) {", "Archiver.prototype._updateQueueTaskWithStats = function(task, stats) {
-        if (task.filepath && (task.filepath.endsWith("/pivot") || task.filepath.endsWith("/pivot/"))) {
-            stats = external_fs_.lstatSync(task.filepath.endsWith("/pivot/") ? task.filepath.slice(0, -1) : task.filepath);
+        if (task.filepath && (task.filepath.endsWith('/pivot') || task.filepath.endsWith('/pivot/'))) {
+            stats = external_fs_.lstatSync(task.filepath.endsWith('/pivot/') ? task.filepath.slice(0, -1) : task.filepath);
         }");
             content = content.replace("external_fs_.lstatSync(task.filepath).isSymbolicLink()",
                     "external_fs_.lstatSync(task.filepath.endsWith(\"/pivot/\") ? task.filepath.slice(0, -1) : task.filepath).isSymbolicLink()");
