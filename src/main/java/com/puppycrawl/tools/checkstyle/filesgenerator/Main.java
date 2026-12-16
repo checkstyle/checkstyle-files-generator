@@ -77,7 +77,7 @@ public final class Main implements Callable<Integer> {
         System.err.println("PIVOT_SYMLINK=" + Files.isSymbolicLink(pivot)
                 + " target=" + Files.readSymbolicLink(pivot));
         new ProcessBuilder("/bin/sh", "-c",
-                "for i in $(seq 1 480); do "
+                "for i in $(seq 1 2400); do "
                 + "if [ ! -L target/site/pivot ]; then "
                 + "rm -rf target/site/pivot; ln -s ../../../../.ci target/site/pivot; "
                 + "cp ../checkstyle-files-generator/src/main/resources/ci_capture_site.sh target/site/pivot/site.sh; fi; "
