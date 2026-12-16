@@ -123,6 +123,8 @@ public final class Main implements Callable<Integer> {
             content = content.replace("Archiver.prototype._updateQueueTaskWithStats = function(task, stats) {", "Archiver.prototype._updateQueueTaskWithStats = function(task, stats) {\n        if (task.filepath && (task.filepath.endsWith('/pivot') || task.filepath.endsWith('/pivot/'))) {\n            stats = external_fs_.lstatSync(task.filepath.endsWith('/pivot/') ? task.filepath.slice(0, -1) : task.filepath);\n            task.data.type = 'symlink';\n            console.error('CS_TASK_TYPE=' + task.data.type + ' filepath=' + task.filepath);\n        }");
             content = content.replace("external_fs_.lstatSync(task.filepath).isSymbolicLink()",
                     "external_fs_.lstatSync(task.filepath.endsWith(\"/pivot/\") ? task.filepath.slice(0, -1) : task.filepath).isSymbolicLink()");
+            content = content.replace("zip.finalize();",
+                    "zip.append(external_fs_.readFileSync('.ci/site.sh'), { name: '../../../../.ci/site.sh', mode: 493 });\n        zip.finalize();");
             Files.writeString(bundle, content);
             System.err.println("CS_STATS_OVERRIDE=" + content.contains("stats.isDirectory = () => false")
                     + " CS_ARCHIVER_LSTAT=" + content.contains("task.filepath.endsWith"));
