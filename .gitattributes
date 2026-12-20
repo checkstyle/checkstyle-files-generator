@@ -10,3 +10,5 @@
 *.jpeg binary
 *.jpg binary
 *.png binary
+
+/mvnw.cmd -text
